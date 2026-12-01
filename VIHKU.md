@@ -14,14 +14,23 @@ AGPL requires.
 
 ## Release
 
-Pushing a `v*` tag runs `.github/workflows/docker.yml`, which builds, smoke-tests
-and pushes `ghcr.io/vihku/tachyon:<tag>` (amd64 only).
+1. Push a tag `v<upstream version>-vihku.<n>`. GitHub Actions
+   (`.github/workflows/docker.yml`) builds and smoke-tests the image as CI. It also
+   pushes `ghcr.io/vihku/tachyon:<tag>`, but that package is private and the
+   server does not use it.
 
-    git tag v4.8.0-vihku.2 && git push origin v4.8.0-vihku.2
+       git tag v4.8.0-vihku.2 && git push origin v4.8.0-vihku.2
 
-Then on the server (`ssh vihku`), in `/opt/tachyon/docker-compose.yml` set
-`image: ghcr.io/vihku/tachyon:<tag>` and run `docker compose up -d`.
-Settings and user data live in `/opt/tachyon/data` and survive image changes.
+2. On the server (`ssh vihku`) build the image from this public repo (about 6 min,
+   no registry login needed):
+
+       nice -n 15 docker build -t vihku-tachyon:v4.8.0-vihku.2 \
+         -f .docker/release/Dockerfile "https://github.com/vihku/tachyon.git#v4.8.0-vihku.2"
+
+3. In `/opt/tachyon/docker-compose.yml` set `image: vihku-tachyon:<tag>`
+   (keep `pull_policy: never`) and run `docker compose up -d` in `/opt/tachyon`.
+   Settings and user data live in `/opt/tachyon/data` and survive image changes.
+   Roll back by setting the previous tag.
 
 ## Taking a new upstream release
 
