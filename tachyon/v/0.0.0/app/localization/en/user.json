@@ -401,7 +401,7 @@
 		"SCHEDULE_TOMORROW": "Tomorrow 08:00",
 		"SCHEDULE_MONDAY": "Monday 08:00",
 		"SCHEDULE_SEND_NOW": "Send now instead",
-		"SCHEDULE_HINT": "Will be sent %TIME%. Once scheduled, it cannot be cancelled from the webmail.",
+		"SCHEDULE_HINT": "Will be sent %TIME%. After you press Schedule, the message waits on the mail server and can no longer be cancelled or edited here.",
 		"SCHEDULE_ERROR_RANGE": "Choose a time between 1 minute and 30 days from now.",
 		"BUTTON_MINIMIZE": "Minimize",
 		"SAVED_TIME": "Saved at %TIME%",

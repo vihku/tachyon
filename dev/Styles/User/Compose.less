@@ -95,10 +95,19 @@
 		display: inline-flex;
 		vertical-align: top;
 
+		// One button with two halves. Set here because the menu follows the toggle,
+		// so Bootstrap's :last-child corner rules never reach it.
+		> .btn:first-child {
+			border-top-right-radius: 0;
+			border-bottom-right-radius: 0;
+		}
+
 		> .btn + .btn {
 			margin-left: -1px;
 			padding-left: 8px;
 			padding-right: 8px;
+			border-top-left-radius: 0;
+			border-bottom-left-radius: 0;
 		}
 	}
 

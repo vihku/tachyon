@@ -20,6 +20,7 @@ AGPL requires.
   once more past the browser cache and retries. If it still fails it shows a
   translated explanation (reload with Ctrl+Shift+R) with the technical reason below.
 - **Version per release** (`v4.8.0-vihku.3`): see Release below.
+- **Split Send button looks like one button** and a clearer schedule hint (`v4.8.0-vihku.4`).
 
 ## Branches and tags
 

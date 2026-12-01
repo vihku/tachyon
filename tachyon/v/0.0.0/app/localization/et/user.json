@@ -272,7 +272,7 @@
     "SCHEDULE_TOMORROW": "Homme 08:00",
     "SCHEDULE_MONDAY": "Esmaspäeval 08:00",
     "SCHEDULE_SEND_NOW": "Saada hoopis kohe",
-    "SCHEDULE_HINT": "Saadetakse %TIME%. Pärast ajastamist ei saa seda veebipostist tühistada.",
+    "SCHEDULE_HINT": "Saadetakse %TIME%. Pärast „Ajasta“ vajutamist ootab kiri meiliserveris ja seda ei saa siit enam tühistada ega muuta.",
     "SCHEDULE_ERROR_RANGE": "Vali aeg 1 minuti ja 30 päeva vahel.",
     "UNDO_SEND_DELAY_LABEL": "Saatmise tagasivõtmise viivitus",
     "UNDO_SEND_DELAY_OFF": "Väljas"
