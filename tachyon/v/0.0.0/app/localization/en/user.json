@@ -402,6 +402,7 @@
 		"SCHEDULE_MONDAY": "Monday 08:00",
 		"SCHEDULE_SEND_NOW": "Send now instead",
 		"SCHEDULE_HINT": "Will be sent %TIME%. After you press Schedule, the message waits on the mail server and can no longer be cancelled or edited here.",
+		"SCHEDULE_HINT_CANCELLABLE": "Will be sent %TIME%. Until then you can cancel it under Scheduled in the folder list.",
 		"SCHEDULE_ERROR_RANGE": "Choose a time between 1 minute and 30 days from now.",
 		"BUTTON_MINIMIZE": "Minimize",
 		"SAVED_TIME": "Saved at %TIME%",
@@ -864,5 +865,13 @@
 		"MailServerError": "An error has occured while accessing mail server",
 		"InvalidInputArgument": "Invalid input argument",
 		"UnknownError": "Unknown error"
+	},
+	"SCHEDULED": {
+		"FOLDER": "Scheduled",
+		"TITLE": "Scheduled messages",
+		"EMPTY": "Nothing is scheduled.",
+		"CANCEL": "Cancel",
+		"CANCELLED": "Cancelled. The message was not sent and is now in Drafts.",
+		"HINT": "A cancelled message moves to Drafts, where you can edit it and send or schedule it again."
 	}
 }

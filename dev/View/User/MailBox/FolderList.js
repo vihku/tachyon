@@ -20,6 +20,8 @@ import { FolderCreatePopupView } from 'View/Popup/FolderCreate';
 import { ContactsPopupView } from 'View/Popup/Contacts';
 import { CalendarPopupView } from 'View/Popup/Calendar';
 import { ComposePopupView } from 'View/Popup/Compose';
+import { ScheduledPopupView } from 'View/Popup/Scheduled';
+import { ScheduledUserStore } from 'Stores/User/Scheduled';
 
 import { setExpandedFolder, foldersFilter } from 'Model/FolderCollection';
 import { ThemeStore } from '../../../Stores/Theme';
@@ -44,6 +46,9 @@ export class MailFolderList extends AbstractViewLeft {
 		this.filterUnseen = ko.observable(false);
 
 		addComputablesTo(this, {
+			// vihku: shown only while something is scheduled
+			scheduledCount: () => ScheduledUserStore.list().length,
+
 			foldersFilterVisible: () => 20 < FolderUserStore.folderList().CountRec,
 
 			folderListVisible: () => {
@@ -54,6 +59,10 @@ export class MailFolderList extends AbstractViewLeft {
 	}
 
 	onBuild(dom) {
+		ScheduledUserStore.reload();
+		// Sent messages drop off the list; no push for that, so look again now and then
+		setInterval(() => ScheduledUserStore.enabled() && ScheduledUserStore.reload(), 300000);
+
 		const qs = s => dom.querySelector(s),
 			eqs = (ev, s) => ev.target.closestWithin(s, dom);
 
@@ -185,6 +194,10 @@ export class MailFolderList extends AbstractViewLeft {
 
 	composeClick() {
 		showMessageComposer();
+	}
+
+	scheduledClick() {
+		showScreenPopup(ScheduledPopupView);
 	}
 
 	clearFolderSearch() {

@@ -491,6 +491,7 @@ Enables caching in the system'),
 			),
 
 			'labs' => array(
+				'jmap_submission_url' => array('', 'vihku: JMAP base URL of the mail server (e.g. https://mail.example.com:8443). When set, scheduled messages are submitted over JMAP and can be listed and cancelled; otherwise they are held with SMTP FUTURERELEASE and cannot be cancelled'),
 				'allow_message_append' => array(false, 'Allow drag & drop .eml files from system into messages list'),
 				'smtp_show_server_errors' => array(false),
 				'mail_func_clear_headers' => array(true, 'PHP mail() remove To and Subject headers'),

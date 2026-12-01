@@ -1,0 +1,27 @@
+<header>
+	<a href="#" class="close" data-bind="click: close">×</a>
+	<h3 data-i18n="SCHEDULED/TITLE"></h3>
+</header>
+<div class="modal-body b-scheduled">
+	<div class="alert alert-error" data-bind="visible: error, text: error"></div>
+	<div class="alert alert-success" data-bind="visible: notice, text: notice"></div>
+	<p class="scheduled-empty" data-bind="visible: !loading() && !list().length" data-i18n="SCHEDULED/EMPTY"></p>
+	<table class="scheduled-list" data-bind="visible: list().length">
+		<tbody data-bind="foreach: list">
+			<tr>
+				<td class="scheduled-when" data-bind="text: $root.sendAtText($data)"></td>
+				<td class="scheduled-what">
+					<div class="scheduled-subject" data-bind="text: $root.subjectText($data)"></div>
+					<div class="scheduled-to" data-bind="text: $root.toText($data)"></div>
+				</td>
+				<td class="scheduled-action">
+					<a class="btn" data-bind="click: function () { $root.cancelItem($data); }, css: {disabled: $root.cancelling()}">
+						<i data-bind="css: $root.cancelling() === id ? 'icon-spinner' : 'icon-x'"></i>
+						<span data-bind="text: $root.cancelLabel"></span>
+					</a>
+				</td>
+			</tr>
+		</tbody>
+	</table>
+	<p class="scheduled-hint" data-i18n="SCHEDULED/HINT"></p>
+</div>

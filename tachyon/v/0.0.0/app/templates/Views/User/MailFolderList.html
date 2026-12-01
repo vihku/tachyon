@@ -22,6 +22,13 @@
 				</a>
 			</li>
 		</ul>
+		<ul class="b-folders-system b-folders-scheduled" data-bind="visible: scheduledCount">
+			<li>
+				<a class="selectable" data-icon="timer" data-bind="click: scheduledClick, attr: { 'data-unread': scheduledCount }">
+					<span data-i18n="SCHEDULED/FOLDER"></span>
+				</a>
+			</li>
+		</ul>
 		<hr>
 		<div class="search-input-wrp" data-bind="visible: foldersFilterVisible">
 			<input type="search" id="folderSearchInput" data-bind="textInput: foldersFilter" data-i18n="[placeholder]GLOBAL/SEARCH">

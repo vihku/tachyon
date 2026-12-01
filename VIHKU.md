@@ -21,6 +21,13 @@ AGPL requires.
   translated explanation (reload with Ctrl+Shift+R) with the technical reason below.
 - **Version per release** (`v4.8.0-vihku.3`): see Release below.
 - **Split Send button looks like one button** and a clearer schedule hint (`v4.8.0-vihku.4`).
+- **Scheduled list with cancel** (`v4.8.0-vihku.5`): with `[labs] jmap_submission_url` set in
+  `application.ini`, scheduled messages are submitted over JMAP (RFC 8621 EmailSubmission
+  with `HOLDUNTIL`) using the user's own login. "Scheduled (n)" appears under the system
+  folders while anything is pending; its popup lists them and cancels one, which moves its
+  copy from Sent to Drafts. Without the setting, scheduling falls back to SMTP FUTURERELEASE
+  with no list. Code: `tachyon_util/jmapsubmission.php`, `DoScheduledList`/`DoScheduledCancel`
+  in `Actions/Messages.php`, `View/Popup/Scheduled.js`, `Stores/User/Scheduled.js`.
 
 ## Branches and tags
 

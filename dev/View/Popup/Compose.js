@@ -38,6 +38,7 @@ import { SMimeUserStore } from 'Stores/User/SMime';
 import { Passphrases } from 'Storage/Passphrases';
 
 import { MessageUserStore } from 'Stores/User/Message';
+import { ScheduledUserStore } from 'Stores/User/Scheduled';
 import { MessagelistUserStore } from 'Stores/User/Messagelist';
 
 import Remote from 'Remote/User/Fetch';
@@ -347,7 +348,10 @@ export class ComposePopupView extends AbstractViewPopup {
 				? timestampToString(this.scheduledAt(), SCHEDULE_FORMAT) : '',
 
 			scheduleHint: () => this.scheduleError()
-				|| (this.scheduledAt() ? i18n('COMPOSE/SCHEDULE_HINT', { TIME: this.scheduledText() }) : ''),
+				|| (this.scheduledAt()
+					? i18n(ScheduledUserStore.enabled() ? 'COMPOSE/SCHEDULE_HINT_CANCELLABLE' : 'COMPOSE/SCHEDULE_HINT',
+						{ TIME: this.scheduledText() })
+					: ''),
 
 			savedTimeText: () =>
 				this.savedTime() ? i18n('COMPOSE/SAVED_TIME', { TIME: this.savedTime().format('LT') }) : '',
@@ -645,6 +649,7 @@ export class ComposePopupView extends AbstractViewPopup {
 											}
 										}
 									}
+									params.holdUntil && ScheduledUserStore.reload();
 									this.close();
 								}
 								setFolderETag(this.draftsFolder(), '');

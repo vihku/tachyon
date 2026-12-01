@@ -1,0 +1,61 @@
+/* vihku: scheduled messages popup */
+#V-PopupsScheduled {
+	max-width: 640px;
+
+	.scheduled-list {
+		width: 100%;
+		border-collapse: collapse;
+
+		td {
+			padding: 8px 6px;
+			border-bottom: 1px solid var(--border-color, #ddd);
+			vertical-align: middle;
+		}
+	}
+
+	.scheduled-when {
+		white-space: nowrap;
+		font-weight: bold;
+	}
+
+	.scheduled-what {
+		width: 100%;
+		overflow-wrap: anywhere;
+	}
+
+	.scheduled-to,
+	.scheduled-hint,
+	.scheduled-empty {
+		font-size: 90%;
+		opacity: .75;
+	}
+
+	.scheduled-action {
+		white-space: nowrap;
+		text-align: right;
+	}
+
+	.scheduled-hint {
+		margin: 12px 0 0;
+	}
+
+	/* Phone: when and what on one line each, button underneath */
+	@media (max-width: 480px) {
+		.scheduled-list tr {
+			display: grid;
+			grid-template-columns: 1fr auto;
+			border-bottom: 1px solid var(--border-color, #ddd);
+			padding: 6px 0;
+		}
+
+		.scheduled-list td {
+			border: 0;
+			padding: 2px 6px;
+		}
+
+		.scheduled-what {
+			grid-column: 1 / -1;
+			grid-row: 2;
+		}
+	}
+}

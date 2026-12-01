@@ -273,6 +273,7 @@
     "SCHEDULE_MONDAY": "Esmaspäeval 08:00",
     "SCHEDULE_SEND_NOW": "Saada hoopis kohe",
     "SCHEDULE_HINT": "Saadetakse %TIME%. Pärast „Ajasta“ vajutamist ootab kiri meiliserveris ja seda ei saa siit enam tühistada ega muuta.",
+    "SCHEDULE_HINT_CANCELLABLE": "Saadetakse %TIME%. Kuni selle ajani saad selle tühistada kaustade all „Ajastatud“.",
     "SCHEDULE_ERROR_RANGE": "Vali aeg 1 minuti ja 30 päeva vahel.",
     "UNDO_SEND_DELAY_LABEL": "Saatmise tagasivõtmise viivitus",
     "UNDO_SEND_DELAY_OFF": "Väljas"
@@ -659,5 +660,13 @@
     "MailServerError": "E-posti serveri poole pöördumisel tekkis viga",
     "InvalidInputArgument": "Puudulik sisendi arument",
     "UnknownError": "Tundmatu viga"
+  },
+  "SCHEDULED": {
+    "FOLDER": "Ajastatud",
+    "TITLE": "Ajastatud kirjad",
+    "EMPTY": "Midagi pole ajastatud.",
+    "CANCEL": "Tühista",
+    "CANCELLED": "Tühistatud. Kirja ei saadetud ja see on nüüd mustandites.",
+    "HINT": "Tühistatud kiri liigub mustanditesse, kus saad seda muuta ja uuesti saata või ajastada."
   }
 }

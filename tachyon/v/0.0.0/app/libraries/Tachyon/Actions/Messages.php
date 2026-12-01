@@ -242,11 +242,19 @@ trait Messages
 				);
 
 				if (false !== $iMessageStreamSize) {
-					$this->smtpSendMessage($oAccount, $oMessage, $rMessageStream, $iMessageStreamSize, true,
-						!empty($this->GetActionParam('dsn', 0)),
-						!empty($this->GetActionParam('requireTLS', 0)),
-						$iHoldUntil
-					);
+					$oJmap = $iHoldUntil > 0 ? $this->jmapSubmission($oAccount) : null;
+					if ($oJmap) {
+						// Scheduled over JMAP: the server files it in Sent itself, and the
+						// user can list and cancel it until it goes out
+						$this->jmapScheduleMessage($oJmap, $oAccount, $oMessage, $rMessageStream, $iHoldUntil);
+						$sSaveFolder = '';
+					} else {
+						$this->smtpSendMessage($oAccount, $oMessage, $rMessageStream, $iMessageStreamSize, true,
+							!empty($this->GetActionParam('dsn', 0)),
+							!empty($this->GetActionParam('requireTLS', 0)),
+							$iHoldUntil
+						);
+					}
 
 					if (\is_array($aDraftInfo) && 3 === \count($aDraftInfo)) {
 						$sDraftInfoType = $aDraftInfo[0];
@@ -468,6 +476,78 @@ trait Messages
 		}
 
 		return $this->TrueResponse();
+	}
+
+	/**
+	 * vihku: the signed-in user's scheduled messages that have not gone out yet.
+	 */
+	public function DoScheduledList() : array
+	{
+		$oAccount = $this->getAccountFromToken();
+		$oJmap = $this->jmapSubmission($oAccount);
+		if (!$oJmap) {
+			return $this->DefaultResponse(['enabled' => false, 'list' => []]);
+		}
+		try {
+			return $this->DefaultResponse(['enabled' => true, 'list' => $oJmap->Pending()]);
+		} catch (\Throwable $oException) {
+			$this->logException($oException, \LOG_ERR);
+			throw new ClientException(Notifications::CantGetMessageList, $oException, $oException->getMessage());
+		}
+	}
+
+	/**
+	 * vihku: cancel one of the user's scheduled messages; its copy moves to Drafts.
+	 */
+	public function DoScheduledCancel() : array
+	{
+		$oAccount = $this->getAccountFromToken();
+		$oJmap = $this->jmapSubmission($oAccount);
+		$sId = (string) $this->GetActionParam('id', '');
+		if (!$oJmap || !\strlen($sId)) {
+			throw new ClientException(Notifications::InvalidInputArgument);
+		}
+		try {
+			$oJmap->Cancel($sId);
+		} catch (\Throwable $oException) {
+			$this->logException($oException, \LOG_ERR);
+			throw new ClientException(Notifications::CantSendMessage, $oException, $oException->getMessage());
+		}
+		return $this->TrueResponse();
+	}
+
+	private function jmapSubmission(Account $oAccount) : ?\Tachyon\Util\JmapSubmission
+	{
+		$sUrl = \trim((string) $this->Config()->Get('labs', 'jmap_submission_url', ''));
+		return \strlen($sUrl)
+			? new \Tachyon\Util\JmapSubmission($sUrl, $oAccount->ImapUser(), $oAccount->ImapPass())
+			: null;
+	}
+
+	private function jmapScheduleMessage(\Tachyon\Util\JmapSubmission $oJmap, Account $oAccount,
+		\MailSo\Mime\Message $oMessage, /*resource*/ $rMessageStream, int $iHoldUntil) : void
+	{
+		$oRcpt = $oMessage->GetRcpt();
+		if (!$oRcpt || !$oRcpt->count()) {
+			throw new ClientException(Notifications::InvalidRecipients);
+		}
+		$this->Plugins()->RunHook('filter.message-rcpt', array($oAccount, $oRcpt));
+		$aRcpt = array();
+		foreach ($oRcpt as /* @var $oEmail \MailSo\Mime\Email */ $oEmail) {
+			$aRcpt[] = $oEmail->GetEmail();
+		}
+
+		$oFrom = $oMessage->GetFrom();
+		$sFrom = $oFrom instanceof \MailSo\Mime\Email ? $oFrom->GetEmail() : '';
+		$sFrom = empty($sFrom) ? $oAccount->Email() : $sFrom;
+		$this->Plugins()->RunHook('filter.smtp-from', array($oAccount, $oMessage, &$sFrom));
+
+		try {
+			$oJmap->Schedule($rMessageStream, $sFrom, $aRcpt, $iHoldUntil);
+		} catch (\Throwable $oException) {
+			$this->logException($oException, \LOG_ERR);
+			throw new ClientException(Notifications::CantSendMessage, $oException, $oException->getMessage());
+		}
 	}
 
 	public function DoMessageSetSeen() : array
