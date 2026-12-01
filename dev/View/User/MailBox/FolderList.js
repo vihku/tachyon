@@ -61,7 +61,9 @@ export class MailFolderList extends AbstractViewLeft {
 	onBuild(dom) {
 		ScheduledUserStore.reload();
 		// Sent messages drop off the list; no push for that, so look again now and then
-		setInterval(() => ScheduledUserStore.enabled() && ScheduledUserStore.reload(), 300000);
+		setInterval(() => {
+			ScheduledUserStore.enabled() && !ScheduledUserStore.failed() && ScheduledUserStore.reload();
+		}, 300000);
 
 		const qs = s => dom.querySelector(s),
 			eqs = (ev, s) => ev.target.closestWithin(s, dom);

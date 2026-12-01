@@ -28,6 +28,8 @@ AGPL requires.
   copy from Sent to Drafts. Without the setting, scheduling falls back to SMTP FUTURERELEASE
   with no list. Code: `tachyon_util/jmapsubmission.php`, `DoScheduledList`/`DoScheduledCancel`
   in `Actions/Messages.php`, `View/Popup/Scheduled.js`, `Stores/User/Scheduled.js`.
+- **Scheduled list stops its timed refresh after a failed load** (`v4.8.0-vihku.6`), so a tab
+  with an outdated password does not keep failing logins against the mail server.
 
 ## Branches and tags
 

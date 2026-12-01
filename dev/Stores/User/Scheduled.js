@@ -11,6 +11,10 @@ export const ScheduledUserStore = {
 	enabled: ko.observable(false),
 	list: ko.observableArray(),
 	loading: ko.observable(false),
+	// Set when the last load failed (e.g. a password changed while the tab stayed
+	// open). The timed refresh stops then, so a stale tab does not keep failing
+	// logins and get the server's address banned; a manual load clears it.
+	failed: ko.observable(false),
 
 	reload() {
 		this.loading(true);
@@ -18,8 +22,11 @@ export const ScheduledUserStore = {
 			Remote.request('ScheduledList', (iError, data) => {
 				this.loading(false);
 				if (!iError && data?.Result) {
+					this.failed(false);
 					this.enabled(!!data.Result.enabled);
 					this.list(data.Result.list || []);
+				} else {
+					this.failed(true);
 				}
 				resolve(iError);
 			})
