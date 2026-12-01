@@ -60,6 +60,11 @@ body#rl-app {
 	height: 100dvh;
 	width: 100vw;
 }
+/* vihku: the pisuhand.ee portal's top bar (Index.html) shifts the page down by 44px. */
+html.pisuhand-bar body#rl-app {
+	height: calc(100vh - var(--pisuhand-bar-h, 44px));
+	height: calc(100dvh - var(--pisuhand-bar-h, 44px));
+}
 
 #rl-loading, #rl-loading-error, #rl-BadBrowser, #rl-NoCookie {
 	color: var(--loading-color, #000);

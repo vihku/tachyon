@@ -30,6 +30,11 @@ AGPL requires.
   in `Actions/Messages.php`, `View/Popup/Scheduled.js`, `Stores/User/Scheduled.js`.
 - **Scheduled list stops its timed refresh after a failed load** (`v4.8.0-vihku.6`), so a tab
   with an outdated password does not keep failing logins against the mail server.
+- **pisuhand.ee portal top bar** (`v4.8.0-vihku.7`): when served under `*.pisuhand.ee`
+  (`epost.pisuhand.ee`, behind the portal login, proxied to this server), the page loads the
+  portal's top bar and app switcher from `/__pisuhand/bar.js` and shrinks itself by the bar's
+  44px. Nothing changes on any other host. Code: the loader in `app/templates/Index.html`,
+  the height rule in `dev/Styles/@Boot.css`.
 
 ## Branches and tags
 
