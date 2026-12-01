@@ -26,8 +26,8 @@ Settings and user data live in `/opt/tachyon/data` and survive image changes.
 ## Taking a new upstream release
 
     git fetch upstream --tags
-    git rebase --onto v4.9.0 v4.8.0 vihku    # or: git merge v4.9.0
-    git push --force-with-lease origin vihku
+    git merge v4.9.0          # resolve conflicts, keep our changes
+    git push origin vihku
     git tag v4.9.0-vihku.1 && git push origin v4.9.0-vihku.1
 
 ## Local build (optional)
