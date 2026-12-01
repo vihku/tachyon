@@ -267,7 +267,7 @@
     "ERROR_EMPTY_BODY": "Message body is empty",
     "BUTTON_SEND_UNDO": "Võta tagasi",
     "BUTTON_SCHEDULE": "Ajasta",
-    "BUTTON_SEND_LATER": "Saada hiljem…",
+    "SCHEDULE_SEND": "Ajasta saatmine",
     "SCHEDULE_SEND_AT": "Saada",
     "SCHEDULE_TOMORROW": "Homme 08:00",
     "SCHEDULE_MONDAY": "Esmaspäeval 08:00",

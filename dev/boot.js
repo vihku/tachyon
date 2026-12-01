@@ -11,10 +11,20 @@ const
 		div.hidden = false;
 	},
 	showError = msg => {
-		let div = eId('loading-error');
-		div.append(msg);
+		let div = eId('loading-error'), detail = doc.createElement('small');
+		// The friendly text is in the page; the technical reason goes underneath
+		detail.append(String(msg));
+		div.append(detail);
 		toggle(div);
 	},
+
+	// A script that fails to load is fetched once more past the HTTP cache and
+	// retried. The usual cause is a browser holding an older copy of the same URL,
+	// whose integrity hash no longer matches after a deploy.
+	loadFresh = (src, integrity) => loadScript(src, integrity).catch(e =>
+		fetch(src, {cache: 'reload', credentials: 'same-origin'})
+			.then(() => loadScript(src, integrity), () => Promise.reject(e))
+	),
 
 	loadScript = (src, integrity) => src ? new Promise((resolve, reject) => {
 			const script = doc.createElement('script');
@@ -143,8 +153,8 @@ if (!navigator.cookieEnabled) {
 		const url = appData.StaticLibsJs,
 			appUrl = url.replace('/libs.', `/${admin?'admin':'app'}.`),
 			cb = () => rl.app.bootstart();
-		loadScript(url, appData.StaticLibsJsSri)
-			.then(() => loadScript(appUrl, appData.StaticAppJsSri))
+		loadFresh(url, appData.StaticLibsJsSri)
+			.then(() => loadFresh(appUrl, appData.StaticAppJsSri))
 			.then(() => appData.PluginsLink ? loadScript(qUri(appData.PluginsLink)) : Promise.resolve())
 			.then(() => rl.app
 				? cb()

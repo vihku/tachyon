@@ -5,5 +5,6 @@
 	"NO_COOKIE_TITLE": "Cookies support is required for this application.",
 	"NO_COOKIE_DESC": "Cookies support is not available in your browser.\nPlease enable Cookie support in your browser settings and retry.",
 	"BAD_BROWSER_TITLE": "Your browser is outdated.",
-	"BAD_BROWSER_DESC": "To use all the features of the application,\ndownload and install one of the latest browsers."
+	"BAD_BROWSER_DESC": "To use all the features of the application,\ndownload and install one of the latest browsers.",
+	"LOADING_ERROR_DESC": "The webmail could not start. It was probably just updated and your browser still has parts of the old version.\nReload the page with Ctrl+Shift+R (Cmd+Shift+R on a Mac). On a phone, close the app or tab and open it again.\nIf it keeps happening, send the line below to the administrator."
 }

@@ -73,6 +73,22 @@ body#rl-app {
 	width: 100%;
 }
 
+/* The loading error is a few sentences, not a headline */
+#rl-loading-error {
+	font-size: 130%;
+	left: 50%;
+	max-width: min(40em, calc(100vw - 32px));
+	transform: translate(-50%, -50%);
+}
+
+#rl-loading-error small {
+	display: block;
+	font-size: 65%;
+	margin-top: 1em;
+	opacity: .7;
+	overflow-wrap: anywhere;
+}
+
 #rl-loading .icon-spinner {
 	height: 1em;
 	width: 1em;

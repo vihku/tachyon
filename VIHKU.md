@@ -14,6 +14,12 @@ AGPL requires.
   `MtaExtensions.futureRelease` is set to 30d for authenticated users). The Date header is
   the scheduled time. Once scheduled it cannot be cancelled from the webmail; an admin can
   delete it from Stalwart's queue. Test: `php test/smtp-future-release.php`.
+- **Schedule send in a menu on the Send button** (`v4.8.0-vihku.3`): Send is a split button;
+  its ▾ menu has Send and Schedule send.
+- **Startup errors** (`v4.8.0-vihku.3`): if a script fails to load, the page fetches it
+  once more past the browser cache and retries. If it still fails it shows a
+  translated explanation (reload with Ctrl+Shift+R) with the technical reason below.
+- **Version per release** (`v4.8.0-vihku.3`): see Release below.
 
 ## Branches and tags
 
@@ -23,18 +29,24 @@ AGPL requires.
 
 ## Release
 
-1. Push a tag `v<upstream version>-vihku.<n>`. GitHub Actions
-   (`.github/workflows/docker.yml`) builds and smoke-tests the image as CI. It also
-   pushes `ghcr.io/vihku/tachyon:<tag>`, but that package is private and the
-   server does not use it.
+1. Set `"version"` in `package.json` to `<upstream version>.<n>` and tag
+   `v<upstream version>-vihku.<n>`, e.g. version `4.8.0.4` with tag `v4.8.0-vihku.4`.
+   The version is part of every static file URL (`/tachyon/v/<version>/...`), so a new
+   one makes browsers fetch the new files. Reusing a version mixes a cached old
+   `app.min.js` with the new page and the webmail fails to start. The GitHub build
+   refuses a tag whose version does not match.
 
-       git tag v4.8.0-vihku.2 && git push origin v4.8.0-vihku.2
+       git commit -am "Release 4.8.0.4" && git tag v4.8.0-vihku.4 && git push origin vihku v4.8.0-vihku.4
+
+   GitHub Actions (`.github/workflows/docker.yml`) builds and smoke-tests the image as
+   CI. It also pushes `ghcr.io/vihku/tachyon:<tag>`, but that package is private and the
+   server does not use it.
 
 2. On the server (`ssh vihku`) build the image from this public repo (about 6 min,
    no registry login needed):
 
-       nice -n 15 docker build -t vihku-tachyon:v4.8.0-vihku.2 \
-         -f .docker/release/Dockerfile "https://github.com/vihku/tachyon.git#v4.8.0-vihku.2"
+       nice -n 15 docker build -t vihku-tachyon:v4.8.0-vihku.4 \
+         -f .docker/release/Dockerfile "https://github.com/vihku/tachyon.git#v4.8.0-vihku.4"
 
 3. In `/opt/tachyon/docker-compose.yml` set `image: vihku-tachyon:<tag>`
    (keep `pull_policy: never`) and run `docker compose up -d` in `/opt/tachyon`.

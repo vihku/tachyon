@@ -7,11 +7,28 @@
 	</a>
 	<!-- /ko -->
 	<!-- ko ifnot: sendUndoCountdown() -->
-	<a class="btn" data-bind="command: sendCommand, tooltipErrorTip: sendErrorDesc, css: {'btn-success': sendButtonSuccess, 'btn-danger': sendError, 'btn-warning': sendSuccessButSaveError }">
-		<i data-bind="css: {'icon-send': !sending() && !scheduledAt(), 'icon-timer': !sending() && scheduledAt(), 'icon-spinner': sending()}"></i>
-		<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SEND" data-bind="hidden: scheduledAt"></span>
-		<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SCHEDULE" data-bind="visible: scheduledAt"></span>
-	</a>
+	<div class="btn-group dropdown send-split" data-bind="registerBootstrapDropdown: true">
+		<a class="btn" data-bind="command: sendCommand, tooltipErrorTip: sendErrorDesc, css: {'btn-success': sendButtonSuccess, 'btn-danger': sendError, 'btn-warning': sendSuccessButSaveError }">
+			<i data-bind="css: {'icon-send': !sending() && !scheduledAt(), 'icon-timer': !sending() && scheduledAt(), 'icon-spinner': sending()}"></i>
+			<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SEND" data-bind="hidden: scheduledAt"></span>
+			<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SCHEDULE" data-bind="visible: scheduledAt"></span>
+		</a>
+		<a class="btn dropdown-toggle icon-chevron-down" data-i18n="[title]COMPOSE/SCHEDULE_SEND" data-bind="css: {'btn-success': sendButtonSuccess, 'btn-danger': sendError, 'btn-warning': sendSuccessButSaveError }"></a>
+		<menu class="dropdown-menu" role="menu">
+			<li data-bind="command: sendCommand">
+				<a>
+					<i class="icon-send"></i>
+					<span data-i18n="COMPOSE/BUTTON_SEND"></span>
+				</a>
+			</li>
+			<li data-bind="click: openSchedule">
+				<a>
+					<i class="icon-timer"></i>
+					<span data-i18n="COMPOSE/SCHEDULE_SEND"></span>
+				</a>
+			</li>
+		</menu>
+	</div>
 	<!-- /ko -->
 	<a class="btn button-save" data-bind="command: saveCommand, tooltipErrorTip: savedErrorDesc, css: {'btn-danger': savedError }">
 		<i class="icon-save" data-bind="css: {'icon-spinner': saving()}"></i>
@@ -62,12 +79,6 @@
 					<a>
 						<i data-bind="css: requireTLS() ? 'icon-square-check' : 'icon-square'"></i>
 						<span data-i18n="COMPOSE/BUTTON_REQUIRE_TLS"></span>
-					</a>
-				</li>
-				<li data-bind="click: openSchedule">
-					<a>
-						<i class="icon-timer"></i>
-						<span data-i18n="COMPOSE/BUTTON_SEND_LATER"></span>
 					</a>
 				</li>
 				<li data-bind="toggle: markAsImportant">

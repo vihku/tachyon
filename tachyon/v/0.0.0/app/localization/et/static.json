@@ -5,5 +5,6 @@
 	"NO_COOKIE_TITLE": "See rakendus vajab oma tööks veebiküpsiste tuge",
 	"NO_COOKIE_DESC": "Sinu veebilehitseja ei toeta veebiküpsiseid.\nLuba nende kasutus veebilehitseja sätetes ja proovi uuesti.\n",
 	"BAD_BROWSER_TITLE": "Sinu veebilehitseja on aegunud",
-	"BAD_BROWSER_DESC": "Rakenduse kõikide võimaluste kasutamiseks,\nlae alla ja paigalda mõni nendest veebilehitsejatest:\n"
+	"BAD_BROWSER_DESC": "Rakenduse kõikide võimaluste kasutamiseks,\nlae alla ja paigalda mõni nendest veebilehitsejatest:\n",
+	"LOADING_ERROR_DESC": "Veebiposti ei õnnestunud käivitada. Tõenäoliselt see just uuenes ja brauseris on veel osa vanast versioonist.\nLae leht uuesti klahvidega Ctrl+Shift+R (Macis Cmd+Shift+R). Telefonis sulge rakendus või vahekaart ja ava uuesti.\nKui see kordub, saada allolev rida administraatorile."
 }

@@ -262,6 +262,7 @@ abstract class Service
 				$aTemplateParameters['{{NO_COOKIE_DESC}}'] = $oActions->StaticI18N('NO_COOKIE_DESC');
 				$aTemplateParameters['{{BAD_BROWSER_TITLE}}'] = $oActions->StaticI18N('BAD_BROWSER_TITLE');
 				$aTemplateParameters['{{BAD_BROWSER_DESC}}'] = \nl2br($oActions->StaticI18N('BAD_BROWSER_DESC'));
+				$aTemplateParameters['{{LOADING_ERROR_DESC}}'] = \nl2br(\htmlspecialchars($oActions->StaticI18N('LOADING_ERROR_DESC')));
 				$sResult = Utils::ClearHtmlOutput(\file_get_contents(APP_VERSION_ROOT_PATH.'app/templates/Index.html'));
 				$sResult = \strtr($sResult, $aTemplateParameters);
 				if ($sCacheFileName) {

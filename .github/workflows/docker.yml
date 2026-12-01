@@ -16,6 +16,17 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
+    # vihku: every release needs its own version, because it is part of the static
+    # file URLs. Reusing one lets browsers mix cached old files with a new page.
+    - name: package.json version matches the tag
+      run: |
+        want=$(echo "$GITHUB_REF_NAME" | sed -nE 's/^v([0-9]+\.[0-9]+\.[0-9]+)-vihku\.([0-9]+)$/\1.\2/p')
+        have=$(node -p "require('./package.json').version")
+        if [ "$want" != "$have" ]; then
+          echo "::error::tag $GITHUB_REF_NAME needs package.json version '$want', it has '$have'"
+          exit 1
+        fi
+
     - name: Docker meta
       id: meta
       uses: docker/metadata-action@v5
