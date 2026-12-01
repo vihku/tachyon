@@ -6,6 +6,15 @@ licensed AGPLv3. Our changes live on the `vihku` branch, which is the default br
 This public repository is where users of epost.vihku.ee get the modified source the
 AGPL requires.
 
+## Our changes
+
+- **Scheduled send** (`v4.8.0-vihku.2`): "Send later…" in the compose menu picks a time
+  up to 30 days ahead. The message goes to the SMTP server at once with RFC 4865
+  `HOLDUNTIL`, and Stalwart holds it in its queue until then (Stalwart's
+  `MtaExtensions.futureRelease` is set to 30d for authenticated users). The Date header is
+  the scheduled time. Once scheduled it cannot be cancelled from the webmail; an admin can
+  delete it from Stalwart's queue. Test: `php test/smtp-future-release.php`.
+
 ## Branches and tags
 
 - `vihku`: upstream release tag + our commits. Work here.

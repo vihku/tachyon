@@ -216,6 +216,19 @@ trait Messages
 
 		$oMessage = $this->buildMessage($oAccount, false);
 
+		// Scheduled send: the SMTP server holds the message until this Unix time
+		// (RFC 4865). Stalwart allows up to 30 days; stay a minute inside both ends.
+		$iHoldUntil = (int) $this->GetActionParam('holdUntil', 0);
+		if ($iHoldUntil > 0) {
+			$iNow = \time();
+			if ($iHoldUntil < $iNow + 60 || $iHoldUntil > $iNow + 30 * 86400 - 60) {
+				throw new ClientException(Notifications::CantSendMessage, null,
+					'The scheduled time must be between 1 minute and 30 days from now');
+			}
+			// Recipients see the time it was sent, not the time it was written
+			$oMessage->SetDate($iHoldUntil);
+		}
+
 		$this->Plugins()->RunHook('filter.send-message', array($oMessage));
 
 		$mResult = false;
@@ -231,7 +244,8 @@ trait Messages
 				if (false !== $iMessageStreamSize) {
 					$this->smtpSendMessage($oAccount, $oMessage, $rMessageStream, $iMessageStreamSize, true,
 						!empty($this->GetActionParam('dsn', 0)),
-						!empty($this->GetActionParam('requireTLS', 0))
+						!empty($this->GetActionParam('requireTLS', 0)),
+						$iHoldUntil
 					);
 
 					if (\is_array($aDraftInfo) && 3 === \count($aDraftInfo)) {
@@ -805,7 +819,7 @@ trait Messages
 	 */
 	private function smtpSendMessage(Account $oAccount, \MailSo\Mime\Message $oMessage,
 		/*resource*/ &$rMessageStream, int &$iMessageStreamSize, bool $bAddHiddenRcpt = true,
-		bool $bDsn = false, bool $bRequireTLS = false)
+		bool $bDsn = false, bool $bRequireTLS = false, int $iHoldUntil = 0)
 	{
 		$oRcpt = $oMessage->GetRcpt();
 		if (!$oRcpt || !$oRcpt->count()) {
@@ -842,6 +856,11 @@ trait Messages
 				}
 				if ($bDsn) {
 					$this->Logger()->Write('DSN was requested but PHP mail() cannot request one', \LOG_WARNING);
+				}
+				if ($iHoldUntil > 0) {
+					// mail() would send it right away
+					throw new ClientException(Notifications::CantSendMessage, null,
+						'Scheduled send needs an SMTP server');
 				}
 				$oToCollection = $oMessage->GetTo();
 				if (!$oToCollection) {
@@ -883,7 +902,7 @@ trait Messages
 
 				if (!empty($sFrom)) {
 					$oSmtpClient->MailFrom($sFrom, 0, $bDsn, $bRequireTLS,
-						$bDsn ? $oMessage->MessageId() : '');
+						$bDsn ? $oMessage->MessageId() : '', $iHoldUntil);
 				}
 
 				foreach ($oRcpt as /* @var $oEmail \MailSo\Mime\Email */ $oEmail) {

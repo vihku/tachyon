@@ -264,6 +264,15 @@ class SmtpClient extends \MailSo\Net\NetClient
 	 * RFC 3461 section 4: xchar is any ASCII 33-126 except "+" and "=",
 	 * anything else becomes "+" followed by two hex digits.
 	 */
+	/**
+	 * MAIL FROM parameter that asks the server to hold the message until the
+	 * given Unix time (RFC 4865 HOLDUNTIL, an RFC 3339 UTC date-time).
+	 */
+	public static function FutureReleaseParam(int $iHoldUntil) : string
+	{
+		return ' HOLDUNTIL=' . \gmdate('Y-m-d\\TH:i:s\\Z', $iHoldUntil);
+	}
+
 	private static function xtext(string $sValue) : string
 	{
 		return \preg_replace_callback('/[^\x21-\x2A\x2C-\x3C\x3E-\x7E]/',
@@ -271,7 +280,7 @@ class SmtpClient extends \MailSo\Net\NetClient
 			$sValue);
 	}
 
-	public function MailFrom(string $sFrom, int $iSizeIfSupported = 0, bool $bDsn = false, bool $bRequireTLS = false, string $sEnvId = '') : self
+	public function MailFrom(string $sFrom, int $iSizeIfSupported = 0, bool $bDsn = false, bool $bRequireTLS = false, string $sEnvId = '', int $iHoldUntil = 0) : self
 	{
 		\MailSo\Base\Utils::RefuseLineBreaks($sFrom);
 //		$sFrom = IDN::emailToAscii($sFrom);
@@ -315,6 +324,14 @@ class SmtpClient extends \MailSo\Net\NetClient
 		// RFC 8689
 		if ($bRequireTLS && $this->hasCapability('REQUIRETLS')) {
 			$sCmd .= ' REQUIRETLS';
+		}
+
+		// RFC 4865 FUTURERELEASE (scheduled send). Not gated on the capability:
+		// servers such as Stalwart advertise it only after AUTH, and EHLO is not
+		// repeated after AUTH. A server without it refuses the unknown parameter,
+		// so a scheduled message fails loudly instead of going out at once.
+		if ($iHoldUntil > 0) {
+			$sCmd .= static::FutureReleaseParam($iHoldUntil);
 		}
 
 		$this->sendRequestWithCheck("MAIL {$sCmd}", 250);

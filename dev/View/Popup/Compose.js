@@ -61,6 +61,16 @@ let alreadyFullscreen;
 */
 let oLastMessage;
 
+// Scheduled send: the SMTP server (Stalwart FUTURERELEASE) holds mail up to 30 days;
+// keep a few minutes inside that so the limit is not hit between picking and sending.
+const SCHEDULE_MAX_MS = 30 * 86400000 - 5 * 60000,
+	SCHEDULE_FORMAT = {weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'},
+	// Value for <input type="datetime-local">: local wall time, minutes precision
+	toLocalInput = ms => {
+		const d = new Date(ms), p = n => String(n).padStart(2, '0');
+		return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+	};
+
 const
 	ScopeCompose = 'Compose',
 
@@ -240,6 +250,15 @@ export class ComposePopupView extends AbstractViewPopup {
 			requireTLS: false,
 			markAsImportant: false,
 
+			// Scheduled send: Unix time the server should hold the message until (0 = now)
+			scheduledAt: 0,
+			scheduleOpen: false,
+			scheduleInput: '',
+			scheduleError: '',
+			// Picker limits, refreshed whenever the scheduler opens (this popup is reused)
+			scheduleMin: '',
+			scheduleMax: '',
+
 			sendError: false,
 			sendSuccessButSaveError: false,
 			savedError: false,
@@ -311,11 +330,24 @@ export class ComposePopupView extends AbstractViewPopup {
 
 		this.doClose = this.doClose.debounce(200);
 
+		this.scheduleInput.subscribe(value => {
+			// datetime-local gives local wall time "YYYY-MM-DDTHH:MM"
+			const t = value ? new Date(value).getTime() : NaN;
+			this.scheduleError('');
+			this.scheduledAt(isNaN(t) ? 0 : Math.floor(t / 1000));
+		});
+
 		this.iTimer = 0;
 		this.iSendUndoTimer = 0;
 
 		addComputablesTo(this, {
 			sendButtonSuccess: () => !this.sendError() && !this.sendSuccessButSaveError(),
+
+			scheduledText: () => this.scheduledAt()
+				? timestampToString(this.scheduledAt(), SCHEDULE_FORMAT) : '',
+
+			scheduleHint: () => this.scheduleError()
+				|| (this.scheduledAt() ? i18n('COMPOSE/SCHEDULE_HINT', { TIME: this.scheduledText() }) : ''),
 
 			savedTimeText: () =>
 				this.savedTime() ? i18n('COMPOSE/SAVED_TIME', { TIME: this.savedTime().format('LT') }) : '',
@@ -534,6 +566,15 @@ export class ComposePopupView extends AbstractViewPopup {
 			this.emptyToError(true);
 		}
 
+		if (this.scheduledAt()) {
+			const ms = this.scheduledAt() * 1000 - Date.now();
+			if (ms < 60000 || ms > SCHEDULE_MAX_MS) {
+				this.scheduleOpen(true);
+				this.scheduleError(i18n('COMPOSE/SCHEDULE_ERROR_RANGE'));
+				return;
+			}
+		}
+
 		if (!this.emptyToError() && !this.attachmentsInErrorError() && !this.attachmentsInProcessError()) {
 			const sSentFolder = this.sentFolder();
 			if ('' === sSentFolder) {
@@ -651,6 +692,35 @@ export class ComposePopupView extends AbstractViewPopup {
 	sendUndoCommand() {
 		clearTimeout(this.iSendUndoTimer);
 		this.sendUndoCountdown(0);
+	}
+
+	openSchedule() {
+		this.scheduleMin(toLocalInput(Date.now() + 2 * 60000));
+		this.scheduleMax(toLocalInput(Date.now() + SCHEDULE_MAX_MS));
+		this.scheduleOpen(true);
+		this.scheduledAt() || this.scheduleTomorrow();
+	}
+
+	clearSchedule() {
+		this.scheduleInput('');
+		this.scheduleError('');
+		this.scheduleOpen(false);
+	}
+
+	// Next day at 08:00
+	scheduleTomorrow() {
+		const d = new Date();
+		d.setDate(d.getDate() + 1);
+		d.setHours(8, 0, 0, 0);
+		this.scheduleInput(toLocalInput(d.getTime()));
+	}
+
+	// Next Monday at 08:00 (a week ahead when today is Monday)
+	scheduleMonday() {
+		const d = new Date();
+		d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
+		d.setHours(8, 0, 0, 0);
+		this.scheduleInput(toLocalInput(d.getTime()));
 	}
 
 	saveCommand() {
@@ -1445,6 +1515,7 @@ export class ComposePopupView extends AbstractViewPopup {
 		this.requestReadReceipt(SettingsUserStore.requestReadReceipt());
 		this.requireTLS(SettingsUserStore.requireTLS());
 		this.markAsImportant(false);
+		this.clearSchedule();
 
 		this.bodyArea();
 
@@ -1733,6 +1804,7 @@ export class ComposePopupView extends AbstractViewPopup {
 				// Only used at send, not at save:
 				dsn: this.requestDsn() ? 1 : 0,
 				requireTLS: this.requireTLS() ? 1 : 0,
+				holdUntil: draft ? 0 : this.scheduledAt(),
 				readReceiptRequest: this.requestReadReceipt() ? 1 : 0,
 				autocrypt: [],
 				/**

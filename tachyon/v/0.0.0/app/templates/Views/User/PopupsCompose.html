@@ -8,8 +8,9 @@
 	<!-- /ko -->
 	<!-- ko ifnot: sendUndoCountdown() -->
 	<a class="btn" data-bind="command: sendCommand, tooltipErrorTip: sendErrorDesc, css: {'btn-success': sendButtonSuccess, 'btn-danger': sendError, 'btn-warning': sendSuccessButSaveError }">
-		<i data-bind="css: {'icon-send': !sending(), 'icon-spinner': sending()}"></i>
-		<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SEND"></span>
+		<i data-bind="css: {'icon-send': !sending() && !scheduledAt(), 'icon-timer': !sending() && scheduledAt(), 'icon-spinner': sending()}"></i>
+		<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SEND" data-bind="hidden: scheduledAt"></span>
+		<span class="hide-mobile" data-i18n="COMPOSE/BUTTON_SCHEDULE" data-bind="visible: scheduledAt"></span>
 	</a>
 	<!-- /ko -->
 	<a class="btn button-save" data-bind="command: saveCommand, tooltipErrorTip: savedErrorDesc, css: {'btn-danger': savedError }">
@@ -63,6 +64,12 @@
 						<span data-i18n="COMPOSE/BUTTON_REQUIRE_TLS"></span>
 					</a>
 				</li>
+				<li data-bind="click: openSchedule">
+					<a>
+						<i class="icon-timer"></i>
+						<span data-i18n="COMPOSE/BUTTON_SEND_LATER"></span>
+					</a>
+				</li>
 				<li data-bind="toggle: markAsImportant">
 					<a>
 						<i data-bind="css: markAsImportant() ? 'icon-square-check' : 'icon-square'"></i>
@@ -88,6 +95,17 @@
 	</div>
 </header>
 <div class="modal-body">
+	<div class="b-schedule g-ui-user-select-none" data-bind="visible: scheduleOpen, css: {'schedule-error': scheduleError}">
+		<label>
+			<i class="icon-timer"></i>
+			<span data-i18n="COMPOSE/SCHEDULE_SEND_AT"></span>
+			<input type="datetime-local" data-bind="value: scheduleInput, attr: {min: scheduleMin, max: scheduleMax}">
+		</label>
+		<a class="btn" data-bind="click: scheduleTomorrow" data-i18n="COMPOSE/SCHEDULE_TOMORROW"></a>
+		<a class="btn" data-bind="click: scheduleMonday" data-i18n="COMPOSE/SCHEDULE_MONDAY"></a>
+		<a class="btn" data-bind="click: clearSchedule" data-i18n="COMPOSE/SCHEDULE_SEND_NOW"></a>
+		<div class="schedule-hint" data-bind="text: scheduleHint"></div>
+	</div>
 	<div class="b-header g-ui-user-select-none">
 		<table>
 			<tr>

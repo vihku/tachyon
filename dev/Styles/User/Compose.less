@@ -91,6 +91,38 @@
 		}
 	}
 
+	.b-schedule {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 6px;
+		padding: 6px 10px;
+		border-bottom: 1px solid var(--border-color, #ddd);
+
+		label {
+			display: flex;
+			align-items: center;
+			gap: 6px;
+			margin: 0;
+		}
+
+		input {
+			margin: 0;
+			width: auto;
+		}
+
+		.schedule-hint {
+			flex-basis: 100%;
+			font-size: 90%;
+			opacity: .8;
+		}
+
+		&.schedule-error .schedule-hint {
+			color: var(--error-color, #b94a48);
+			opacity: 1;
+		}
+	}
+
 	.b-header {
 
 		padding: 10px;
