@@ -35,6 +35,10 @@ AGPL requires.
   portal's top bar and app switcher from `/__pisuhand/bar.js` and shrinks itself by the bar's
   44px. Nothing changes on any other host. Code: the loader in `app/templates/Index.html`,
   the height rule in `dev/Styles/@Boot.css`.
+- **pisuhand.ee login is the only login** (plugin `plugins/pisuhand-login`, 2026-12-07): the
+  portal forwards the signed-in person; the plugin opens their mailboxes (vihku.ee and
+  augustroosi.ee) as main + additional accounts, with no webmail login. Installed into the data
+  folder, not the image. See the plugin's README. Test: `php test/pisuhand-login.php`.
 
 ## Branches and tags
 
