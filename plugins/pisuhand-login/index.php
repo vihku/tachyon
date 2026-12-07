@@ -118,6 +118,18 @@ class PisuhandLoginPlugin extends \Tachyon\Plugins\AbstractPlugin
 		return true;
 	}
 
+	private static function closeImap(\Tachyon\Actions $oActions) : void
+	{
+		$oImap = $oActions->ImapClient();
+		if ($oImap->IsConnected()) {
+			try {
+				$oImap->Logout();
+			} catch (\Throwable $e) {
+			}
+			$oImap->Disconnect();
+		}
+	}
+
 	public function ServiceLogin() : bool
 	{
 		$oActions = $this->Manager()->Actions();
@@ -149,6 +161,9 @@ class PisuhandLoginPlugin extends \Tachyon\Plugins\AbstractPlugin
 			$aAccounts = [];
 			foreach ($plan['extra'] as $email) {
 				try {
+					// Each login uses the one shared IMAP connection; Tachyon's own "add
+					// account" runs in a request of its own, so it is never still open there.
+					self::closeImap($oActions);
 					$oExtra = $oActions->LoginProcess($email,
 						new \Tachyon\Util\SensitiveString($passwords[$email]), false);
 					$aAccounts[$oExtra->Email()] = $oExtra->asTokenArray($oMain);
