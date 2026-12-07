@@ -13,9 +13,10 @@ require_once __DIR__.'/PisuhandRules.php';
  * the secret, for another person, or after a mailbox was taken away it is
  * refused, the session ends and the page logs in again for whoever is there.
  *
- * Settings: env PISUHAND_PROXY_SECRET; files <data>/pisuhand/mailboxes.json
- * (person -> mailboxes, from pisuhand tools/access.py) and passwords.json
- * (mailbox -> password, from vihku deploy/mail/webmail-passwords).
+ * Settings, in <data>/pisuhand/ (php-fpm clears the environment): proxy-secret
+ * (the portal's X-Pisuhand-Proxy value), mailboxes.json (person -> mailboxes,
+ * from pisuhand tools/access.py) and passwords.json (mailbox -> password, from
+ * vihku deploy/mail/webmail-passwords).
  */
 class PisuhandLoginPlugin extends \Tachyon\Plugins\AbstractPlugin
 {
@@ -68,7 +69,9 @@ class PisuhandLoginPlugin extends \Tachyon\Plugins\AbstractPlugin
 	/** The person behind this request, or '' when the request is not from the portal. */
 	private function person() : string
 	{
-		if (!PisuhandRules::secretOk($this->header('X-Pisuhand-Proxy'), (string) \getenv('PISUHAND_PROXY_SECRET'))) {
+		$file = self::dataDir().'/proxy-secret';
+		$expected = \is_readable($file) ? \trim((string) \file_get_contents($file)) : '';
+		if (!PisuhandRules::secretOk($this->header('X-Pisuhand-Proxy'), $expected)) {
 			return '';
 		}
 		return $this->header('X-Pisuhand-User');

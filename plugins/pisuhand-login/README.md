@@ -13,9 +13,10 @@ decides who you are, and this plugin opens that person's mailboxes.
   again for whoever is there.
 - `js/auto-login.js` sends the login view to `?PisuhandLogin` (one retry per 30 s).
 
-Settings: env `PISUHAND_PROXY_SECRET`; `PISUHAND_DATA_DIR` (default
-`/var/lib/tachyon/pisuhand`) holds
+Settings: `PISUHAND_DATA_DIR` (default `/var/lib/tachyon/pisuhand`; files, since php-fpm
+clears the environment) holds
 
+- `proxy-secret` — the portal's `X-Pisuhand-Proxy` value (root, mode 640, group = the web user).
 - `mailboxes.json` — `{"users": {"<person>": ["main@x", "other@y"]}}`, written by pisuhand's
   `tools/access.py apply`. A person's first mailbox must be their own (Tachyon keeps the
   additional-account list under the main account); access.py checks this.
