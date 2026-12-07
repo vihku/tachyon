@@ -703,7 +703,7 @@ export class ComposePopupView extends AbstractViewPopup {
 		this.scheduleMin(toLocalInput(Date.now() + 2 * 60000));
 		this.scheduleMax(toLocalInput(Date.now() + SCHEDULE_MAX_MS));
 		this.scheduleOpen(true);
-		this.scheduledAt() || this.scheduleTomorrow();
+		this.scheduledAt() || this.scheduleIn30();
 	}
 
 	clearSchedule() {
@@ -720,12 +720,9 @@ export class ComposePopupView extends AbstractViewPopup {
 		this.scheduleInput(toLocalInput(d.getTime()));
 	}
 
-	// Next Monday at 08:00 (a week ahead when today is Monday)
-	scheduleMonday() {
-		const d = new Date();
-		d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7));
-		d.setHours(8, 0, 0, 0);
-		this.scheduleInput(toLocalInput(d.getTime()));
+	// Today, 30 minutes from now (the default when the picker opens)
+	scheduleIn30() {
+		this.scheduleInput(toLocalInput(Date.now() + 30 * 60000));
 	}
 
 	saveCommand() {

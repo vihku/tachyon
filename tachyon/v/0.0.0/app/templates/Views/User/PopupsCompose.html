@@ -112,9 +112,9 @@
 			<span data-i18n="COMPOSE/SCHEDULE_SEND_AT"></span>
 			<input type="datetime-local" data-bind="value: scheduleInput, attr: {min: scheduleMin, max: scheduleMax}">
 		</label>
+		<a class="btn" data-bind="click: scheduleIn30" data-i18n="COMPOSE/SCHEDULE_IN_30"></a>
 		<a class="btn" data-bind="click: scheduleTomorrow" data-i18n="COMPOSE/SCHEDULE_TOMORROW"></a>
-		<a class="btn" data-bind="click: scheduleMonday" data-i18n="COMPOSE/SCHEDULE_MONDAY"></a>
-		<a class="btn" data-bind="click: clearSchedule" data-i18n="COMPOSE/SCHEDULE_SEND_NOW"></a>
+		<a class="btn" data-bind="click: clearSchedule" data-i18n="GLOBAL/CANCEL"></a>
 		<div class="schedule-hint" data-bind="text: scheduleHint"></div>
 	</div>
 	<div class="b-header g-ui-user-select-none">
